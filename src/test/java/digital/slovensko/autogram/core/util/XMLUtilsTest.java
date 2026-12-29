@@ -3,6 +3,7 @@ package digital.slovensko.autogram.core.util;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 import java.io.StringReader;
@@ -21,6 +22,21 @@ public class XMLUtilsTest {
     public void testGetSecureTransformerFactory() throws Exception {
         var factory = XMLUtils.getSecureTransformerFactory();
         assertNotNull(factory);
+    }
+
+    @Test
+    public void testRegisterTransformerFactory() {
+        var property = TransformerFactory.class.getName();
+        var previous = System.getProperty(property);
+        try {
+            XMLUtils.registerTransformerFactory();
+            assertEquals("SecureTransformerFactory", TransformerFactory.newInstance().getClass().getSimpleName());
+        } finally {
+            if (previous == null)
+                System.clearProperty(property);
+            else
+                System.setProperty(property, previous);
+        }
     }
 
     @Test
